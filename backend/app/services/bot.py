@@ -61,4 +61,4 @@ async def process_successful_payment(message: Message):
     await message.answer("🎉 Оплата через Telegram Stars прошла успешно! Товары добавлены в твой профиль.")
 
 
-dp.include_router(bot_router)
+dp.include_router(bot_router)

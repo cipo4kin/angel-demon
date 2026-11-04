@@ -1,9 +1,3 @@
-/* ==========================================================================
-   АНГЕЛ И ДЕМОН — СТИЛИ (TEENAGE ENGINEERING / INDUSTRIAL DUALITY)
-   Контрастный светлый брутализм: бумажно-белый фон (#F3F3F5),
-   глубокие матовые черные модули интерфейса и четкие контуры.
-   ========================================================================== */
-
 :root {
   --bg-page: #000000;
   --text-on-light: #f4f4f6;
@@ -67,9 +61,6 @@ body {
   gap: 18px;
 }
 
-/* --------------------------------------------------------------------------
-   1. ХЕДЕР: КАРМА И СФЕРЫ (ЧЕРНЫЕ МОДУЛИ)
-   -------------------------------------------------------------------------- */
 .header {
   display: flex;
   align-items: center;
@@ -162,9 +153,6 @@ body {
   white-space: nowrap;
 }
 
-/* --------------------------------------------------------------------------
-   2. ОСНОВНОЙ БЛОК: ВВОД ДИЛЕММЫ (ЧЕРНЫЙ МОДУЛЬ)
-   -------------------------------------------------------------------------- */
 .main-content {
   display: flex;
   flex-direction: column;
@@ -214,7 +202,6 @@ textarea#dilemma-input::placeholder {
   color: var(--text-dim);
 }
 
-/* Переключатель скинов (Таблетки) */
 .skin-selector-container {
   display: flex;
   flex-direction: column;
@@ -264,7 +251,6 @@ textarea#dilemma-input::placeholder {
   color: var(--text-on-dark);
 }
 
-/* Чекбокс Судьи */
 .judge-toggle-container {
   margin-top: 2px;
 }
@@ -317,7 +303,6 @@ textarea#dilemma-input::placeholder {
   color: var(--text-on-dark);
 }
 
-/* Кнопка РАССУДИТЬ */
 .action-btn {
   background: #ffffff;
   color: #000000;
@@ -348,7 +333,6 @@ textarea#dilemma-input::placeholder {
   cursor: not-allowed;
 }
 
-/* Лоадер */
 .loader-container {
   display: flex;
   flex-direction: column;
@@ -393,9 +377,6 @@ textarea#dilemma-input::placeholder {
   color: var(--text-on-light);
 }
 
-/* --------------------------------------------------------------------------
-   4. КАРТОЧКИ СУЩНОСТЕЙ (РЕЗУЛЬТАТЫ)
-   -------------------------------------------------------------------------- */
 .results-section {
   display: flex;
   flex-direction: column;
@@ -441,7 +422,6 @@ textarea#dilemma-input::placeholder {
   color: #ececef;
 }
 
-/* Карточка Ангела: Благородный темный графит со светлым акцентом */
 .card-angel {
   background-color: var(--angel-bg);
   color: var(--angel-text);
@@ -485,7 +465,6 @@ textarea#dilemma-input::placeholder {
   background-color: #e4e4e7;
 }
 
-/* Карточка Демона: Угольный монолит */
 .card-demon {
   background-color: var(--demon-bg);
   color: var(--demon-text);
@@ -508,7 +487,6 @@ textarea#dilemma-input::placeholder {
   background-color: #27272a;
 }
 
-/* Карточка Судьи: Индустриальный графитовый блок */
 .card-judge {
   background-color: var(--judge-bg);
   color: var(--judge-text);
@@ -522,9 +500,6 @@ textarea#dilemma-input::placeholder {
   border: 1px solid rgba(168, 85, 247, 0.3);
 }
 
-/* --------------------------------------------------------------------------
-   5. АККОРДЕОН ИСТОРИИ (ЧЕРНЫЙ МОДУЛЬ)
-   -------------------------------------------------------------------------- */
 .history-section {
   margin-top: 6px;
 }
@@ -626,9 +601,6 @@ textarea#dilemma-input::placeholder {
   font-weight: 500;
 }
 
-/* --------------------------------------------------------------------------
-   6. МОДАЛКА МАГАЗИНА (BOTTOM SHEET)
-   -------------------------------------------------------------------------- */
 .modal-backdrop {
   position: fixed;
   top: 0;
@@ -745,12 +717,10 @@ textarea#dilemma-input::placeholder {
   background: #cccccc;
 }
 
-/* Утилиты */
 .hidden {
   display: none !important;
 }
 
-/* Всплывающие уведомления (Toast) */
 .toast {
   position: fixed;
   top: max(16px, env(safe-area-inset-top, 16px));
@@ -799,4 +769,3 @@ textarea#dilemma-input::placeholder {
   background: #111813;
   color: #86efac;
 }
-

@@ -1,6 +1,3 @@
-// Ангел и Демон — Frontend Logic (Telegram Mini App)
-
-// Инициализация Telegram WebApp
 const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
@@ -12,7 +9,6 @@ if (tg) {
   }
 }
 
-// Утилита для тактильного отклика (Haptic Feedback)
 function triggerHaptic(type = 'light') {
   if (!tg?.HapticFeedback) return;
   try {
@@ -26,7 +22,6 @@ function triggerHaptic(type = 'light') {
   }
 }
 
-// Всплывающие уведомления (Toast)
 let toastTimeout = null;
 function showToast(message, type = 'info', duration = 3000) {
   let toastEl = document.getElementById('toast');
@@ -63,7 +58,6 @@ function showToast(message, type = 'info', duration = 3000) {
   }, duration);
 }
 
-// Базовые заголовки запросов к API
 function getHeaders() {
   const headers = {
     'Content-Type': 'application/json'
@@ -74,7 +68,6 @@ function getHeaders() {
   return headers;
 }
 
-// Состояние приложения
 const state = {
   currentDilemmaId: null,
   selectedSkin: 'classic',
@@ -84,7 +77,6 @@ const state = {
   karmaDemon: 0
 };
 
-// DOM Элементы
 const el = {
   angelPercent: document.getElementById('angel-percent'),
   demonPercent: document.getElementById('demon-percent'),
@@ -108,7 +100,6 @@ const el = {
   closeShopBtn: document.getElementById('close-shop-btn')
 };
 
-// Расчет и отрисовка кармы
 function updateKarmaBar(angel = state.karmaAngel, demon = state.karmaDemon) {
   state.karmaAngel = angel;
   state.karmaDemon = demon;
@@ -132,7 +123,6 @@ function updateSpheres(count) {
   el.spheresCount.textContent = count;
 }
 
-// Отрисовка скинов и истории
 function renderSkins() {
   const pills = el.skinPills.querySelectorAll('.skin-pill');
   pills.forEach((pill) => {
@@ -218,7 +208,6 @@ function renderHistory(historyItems = []) {
   });
 }
 
-// Загрузка профиля при старте
 async function loadProfile() {
   try {
     const res = await fetch('/api/me', {
@@ -245,7 +234,6 @@ async function loadProfile() {
   }
 }
 
-// Выбор скина
 el.skinPills.addEventListener('click', (e) => {
   const pill = e.target.closest('.skin-pill');
   if (!pill) return;
@@ -262,7 +250,6 @@ el.skinPills.addEventListener('click', (e) => {
   renderSkins();
 });
 
-// Отправка дилеммы на рассуждение
 el.submitBtn.addEventListener('click', async () => {
   const text = el.dilemmaInput.value.trim();
 
@@ -279,7 +266,6 @@ el.submitBtn.addEventListener('click', async () => {
     return;
   }
 
-  // Переводим UI в режим загрузки
   triggerHaptic('medium');
   el.submitBtn.disabled = true;
   el.loader.classList.remove('hidden');
@@ -308,17 +294,14 @@ el.submitBtn.addEventListener('click', async () => {
       updateSpheres(data.judge_spheres);
     }
 
-    // Заполняем карточки ответов
     el.angelText.textContent = data.angel_answer;
     el.demonText.textContent = data.demon_answer;
 
-    // Сбрасываем кнопки выбора
     el.chooseAngelBtn.disabled = false;
     el.chooseAngelBtn.textContent = '🕊 Послушать Ангела';
     el.chooseDemonBtn.disabled = false;
     el.chooseDemonBtn.textContent = '🔥 Сделать как Демон';
 
-    // Карточка Судьи
     if (data.judge_answer) {
       el.judgeText.textContent = data.judge_answer;
       el.judgeCard.classList.remove('hidden');
@@ -330,10 +313,8 @@ el.submitBtn.addEventListener('click', async () => {
     el.resultsSection.classList.remove('hidden');
     el.dilemmaInput.value = '';
 
-    // Плавный скролл к результатам
     el.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-    // Обновляем список истории
     loadProfile();
   } catch (err) {
     console.error('Ошибка дилеммы:', err);
@@ -344,7 +325,6 @@ el.submitBtn.addEventListener('click', async () => {
   }
 });
 
-// Выбор стороны (голосование)
 async function handleChoice(side) {
   if (!state.currentDilemmaId) return;
 
@@ -387,7 +367,6 @@ async function handleChoice(side) {
 el.chooseAngelBtn.addEventListener('click', () => handleChoice('angel'));
 el.chooseDemonBtn.addEventListener('click', () => handleChoice('demon'));
 
-// Магазин и модальная шторка
 function openShopModal() {
   triggerHaptic('light');
   el.shopModal.classList.remove('hidden');
@@ -406,7 +385,6 @@ el.shopModal.addEventListener('click', (e) => {
   }
 });
 
-// Обработка клика по покупке за Telegram Stars
 el.shopModal.querySelectorAll('.buy-btn').forEach((btn) => {
   btn.addEventListener('click', async () => {
     triggerHaptic('medium');
@@ -430,7 +408,6 @@ el.shopModal.querySelectorAll('.buy-btn').forEach((btn) => {
         throw new Error('Ссылка на счет не получена');
       }
 
-      // Открываем нативное окно оплаты Telegram Stars
       if (tg?.openInvoice) {
         tg.openInvoice(data.invoice_link, (status) => {
           if (status === 'paid') {
@@ -453,7 +430,6 @@ el.shopModal.querySelectorAll('.buy-btn').forEach((btn) => {
   });
 });
 
-// Запуск при старте
 document.addEventListener('DOMContentLoaded', () => {
   loadProfile();
 });

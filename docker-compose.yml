@@ -1,0 +1,11 @@
+services:
+  bot:
+    build: .
+    container_name: angel_demon_bot
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend/app/database:/app/backend/app/database
