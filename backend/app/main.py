@@ -1,5 +1,5 @@
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 import logging
 
 from fastapi import FastAPI
@@ -31,6 +31,8 @@ async def lifespan(app: FastAPI):
     yield
     if polling_task:
         polling_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await polling_task
     if bot:
         await bot.session.close()
     logger.info("Бэк остановлен")
@@ -42,13 +44,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+cors_origins = settings.cors_origins
+allow_credentials = "*" not in cors_origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=cors_origins,
+    allow_credentials=allow_credentials,
     allow_methods=["*"],
-    allow_headers=["*"]
-
+    allow_headers=["*"],
 )
 
 app.include_router(api_router)

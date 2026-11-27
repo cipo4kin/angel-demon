@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import time
 from typing import Annotated
 from urllib.parse import parse_qsl
 from fastapi import Header, HTTPException, status
@@ -30,6 +31,18 @@ def validate_telegram_data(init_data: str) -> dict:
 
     if not hmac.compare_digest(calculated_hash, received_hash):
         raise HTTPException(status_code=401, detail="Подпись Telegram не совпадает")
+
+    auth_date_raw = parsed_data.get("auth_date")
+    if auth_date_raw is None:
+        raise HTTPException(status_code=401, detail="В initData отсутствует auth_date")
+    try:
+        auth_date = int(auth_date_raw)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=401, detail="Некорректное значение auth_date в initData")
+
+    now = int(time.time())
+    if now - auth_date > settings.INIT_DATA_TTL_SECONDS or auth_date - now > 300:
+        raise HTTPException(status_code=401, detail="Срок действия initData истёк")
 
     user_raw = parsed_data.get("user", "{}")
     try:

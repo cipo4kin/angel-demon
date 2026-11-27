@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from app.api.security import get_current_user_id
 from app.database.db import get_db
-from app.database.queries import choose_side, get_or_create_user, get_user_history, save_dilemma, spend_judge_sphere
+from app.database.queries import add_judge_spheres, choose_side, get_or_create_user, get_user_history, save_dilemma, spend_judge_sphere
 from aiogram.types import LabeledPrice
 from app.config import settings
 from app.services.bot import bot
@@ -43,11 +43,14 @@ async def create_dilemma(
     db: aiosqlite.Connection = Depends(get_db),
 ):
     user = await get_or_create_user(db, user_id)
-    if req.use_judge and user["judge_spheres"] < 1:
-        raise HTTPException(
-            status_code=400,
-            detail="Недостаточно сфер судьи! Пополните баланс в магазине.",
-        )
+    sphere_spent = False
+    if req.use_judge:
+        sphere_spent = await spend_judge_sphere(db, user_id)
+        if not sphere_spent:
+            raise HTTPException(
+                status_code=400,
+                detail="Недостаточно сфер судьи! Пополните баланс в магазине.",
+            )
 
     skin = req.skin if req.skin in user["unlocked_skins"] else "classic"
     angel_prompt, demon_prompt = get_skin_prompts(skin)
@@ -60,20 +63,36 @@ async def create_dilemma(
         if req.use_judge:
             judge_input = format_judge_input(req.text, angel_answer, demon_answer)
             judge_answer, _ = await generate_response(JUDGE_SYSTEM, judge_input)
-    except Exception as e:
-        logger.exception("Ошибка при генерации ответа сущностей: %s", e)
+    except Exception:
+        if sphere_spent:
+            try:
+                await add_judge_spheres(db, user_id, 1)
+            except Exception:
+                logger.exception("Не удалось вернуть сферу судьи пользователю %s", user_id)
+        logger.exception("Ошибка при генерации ответа сущностей")
         raise HTTPException(
             status_code=503,
-            detail=str(e) or "Ошибка сервиса нейросети. Попробуйте позже.",
+            detail="Ошибка сервиса нейросети. Попробуйте позже.",
         )
 
-    if req.use_judge:
-        await spend_judge_sphere(db, user_id)
-        user["judge_spheres"] = max(0, user["judge_spheres"] - 1)
+    try:
+        dilemma_id = await save_dilemma(
+            db, user_id, req.text, skin, angel_answer, demon_answer
+        )
+    except Exception:
+        if sphere_spent:
+            try:
+                await add_judge_spheres(db, user_id, 1)
+            except Exception:
+                logger.exception("Не удалось вернуть сферу судьи пользователю %s", user_id)
+        logger.exception("Ошибка при сохранении дилеммы пользователя %s", user_id)
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось сохранить дилемму. Попробуйте позже.",
+        )
 
-    dilemma_id = await save_dilemma(
-        db, user_id, req.text, skin, angel_answer, demon_answer
-    )
+    if sphere_spent:
+        user = await get_or_create_user(db, user_id)
 
     return {
         "id": dilemma_id,
@@ -149,9 +168,10 @@ async def create_invoice(
                 )
             ],
         )
-    except Exception as e:
+    except Exception:
+        logger.exception("Ошибка генерации счёта для пользователя %s (item=%s)", user_id, req.item)
         raise HTTPException(
-            status_code=500, detail=f"Ошибка генерации счёта: {str(e)}"
+            status_code=500, detail="Не удалось создать счёт для оплаты. Попробуйте позже."
         )
 
     return {"invoice_link": invoice_link}

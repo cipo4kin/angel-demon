@@ -85,21 +85,17 @@ LIMIT ?;""",
     return [dict(row) for row in rows]
 async def spend_judge_sphere(
         db: aiosqlite.Connection,
-        user_id: int 
+        user_id: int
 ) -> bool:
     cursor = await db.execute(
-        "SELECT judge_spheres FROM users WHERE telegram_id = ?;",
-        (user_id,),
-    )
-    row = await cursor.fetchone()
-    if not row or row["judge_spheres"] < 1:
-        return False
-    await db.execute(
-        "UPDATE users SET judge_spheres = judge_spheres - 1 WHERE telegram_id = ?;",
+        """
+UPDATE users
+SET judge_spheres = judge_spheres - 1
+WHERE telegram_id = ? AND judge_spheres >= 1;""",
         (user_id,),
     )
     await db.commit()
-    return True
+    return cursor.rowcount == 1
 async def add_judge_spheres(
         db: aiosqlite.Connection,
         user_id: int,

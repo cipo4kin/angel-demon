@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import AsyncGenerator
+from pathlib import Path
 import aiosqlite
 from app.config import settings
 
@@ -12,7 +13,7 @@ async def get_db() -> AsyncGenerator[aiosqlite.Connection, None]:
         await db.close()
 
 async def init_db() -> None:
-    settings.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    Path(settings.DB_PATH).parent.mkdir(parents=True, exist_ok=True)
 
     async with aiosqlite.connect(settings.DB_PATH) as db:
         await db.execute("PRAGMA journal_mode=WAL;")
